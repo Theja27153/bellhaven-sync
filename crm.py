@@ -50,3 +50,19 @@ def create_account(fields):
 
 def update_account(account_id, fields):
     return _check(requests.patch(f"{API}/accounts/{account_id}", headers=_headers(), json=fields, timeout=30))
+
+
+def get_all_contacts(page_size=500):
+    contacts, page = [], 1
+    while True:
+        r = requests.get(f"{API}/contacts", headers=_headers(),
+                         params={"page": page, "page_size": page_size}, timeout=30)
+        body = _check(r)
+        contacts.extend(body["data"])
+        if len(contacts) >= body["total"] or not body["data"]:
+            return contacts
+        page += 1
+
+
+def update_contact(contact_id, fields):
+    return _check(requests.patch(f"{API}/contacts/{contact_id}", headers=_headers(), json=fields, timeout=30))
