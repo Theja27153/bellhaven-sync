@@ -80,3 +80,12 @@ def saved_result(key):
     """Whatever was saved for this proposal so far (e.g. a CHOW's new account id)."""
     row = connect().execute("SELECT result FROM decisions WHERE key=?", (key,)).fetchone()
     return json.loads(row["result"]) if row and row["result"] else {}
+
+
+def reopen(key):
+    """Undo a REJECT: the proposal goes back to the pending queue.
+    Approved proposals can't be reopened: their change is already in the CRM."""
+    con = connect()
+    cur = con.execute("DELETE FROM decisions WHERE key=? AND decision='rejected'", (key,))
+    con.commit()
+    return cur.rowcount == 1

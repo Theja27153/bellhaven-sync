@@ -92,7 +92,7 @@ def main():
 
     if "flash" in st.session_state:
         ok, title, result = st.session_state.pop("flash")
-        (st.success if ok else st.error)(f"{title}: {result}")
+        (st.success if ok else st.error)(f"{title}: {result}" if result else title)
 
     counts = store.counts()
     c1, c2, c3, c4 = st.columns(4)
@@ -106,6 +106,11 @@ def main():
         for d in reversed(store.decided()):
             st.markdown(f"**{d['decision'].upper()}** · {d['title']} · {d['decided_at']}")
             st.caption(str(d["result"]))
+            # A reviewer can undo a reject. Approved changes are already in the CRM, so they can't be reopened.
+            if d["decision"] == "rejected" and st.button("↩ Reopen", key="o" + d["key"]):
+                store.reopen(d["key"])
+                st.session_state["flash"] = (True, d["title"] + " reopened, back in the pending queue", {})
+                st.rerun()
         return
 
     pending = store.pending()
