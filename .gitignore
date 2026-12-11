@@ -3,3 +3,4 @@ __pycache__/
 *.pyc
 .venv/
 data/*.db
+data/crm_snapshot.json
