@@ -49,7 +49,6 @@ def pending():
     for r in rows:
         p = json.loads(r["payload"])
         p["last_error"] = json.loads(r["result"]).get("error") if r["decision"] == "failed" else None
-        p["partial"] = json.loads(r["result"]) if r["result"] else {}
         out.append(p)
     return out
 
@@ -75,3 +74,9 @@ def counts():
     total = con.execute("SELECT COUNT(*) FROM proposals").fetchone()[0]
     by = dict(con.execute("SELECT decision, COUNT(*) FROM decisions GROUP BY decision").fetchall())
     return {"total": total, "pending": total - by.get("approved", 0) - by.get("rejected", 0), **by}
+
+
+def saved_result(key):
+    """Whatever was saved for this proposal so far (e.g. a CHOW's new account id)."""
+    row = connect().execute("SELECT result FROM decisions WHERE key=?", (key,)).fetchone()
+    return json.loads(row["result"]) if row and row["result"] else {}
