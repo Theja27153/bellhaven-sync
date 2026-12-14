@@ -2,6 +2,8 @@
 
 Scrapes the Bellhaven website, compares it with the CRM and creates proposals. I review them in a small local app, and only approved changes are written to the CRM.
 
+The full writeup (approach, decisions, AI use, next steps) is in [WRITEUP.md](WRITEUP.md).
+
 ## Setup
 
 You need [uv](https://docs.astral.sh/uv/).
