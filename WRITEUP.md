@@ -58,7 +58,7 @@ I used Claude Code throughout, as a pair programmer. I directed it and checked w
 - **Judgment calls were mine.** Before building, I decided the rules for names, near-matches like Union Square, orphans, the duplicate keeper, and the Sandusky case. I asked it to explain the standard CRM practice for each, then picked.
 - **Checking its work.** I compared the proposals against our hand-made list of traps. I had it test the API's write fields on one account and restore it, because the spec doesn't document request bodies. I also had it test the write logic against a fake CRM before anything touched the real one.
 - **It caught real problems.** One example: a re-run could have seen a CHOW's old and new accounts as duplicates and marked the old one Inactive, which breaks the SOP. The fix was to treat already linked accounts as resolved.
-- **Final version.** _[Confirm or edit: how you built the final version and what you changed from the first prototype.]_
+- **Final version.** My first prototype was a simple Streamlit app. For the final version I rebuilt it to be sturdier, with the same rules: a small FastAPI review app, a test suite that runs against a fake CRM server, a second SOP check right before every write, and a read-back after each write to confirm the CRM actually stored it.
 
 ## What I'd build next
 
