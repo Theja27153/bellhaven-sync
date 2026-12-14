@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Ownership review{% endblock %}</title>
+  <link rel="preload" href="/static/fonts/public-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="brand">Ownership review</div>
+    <nav class="tabs" aria-label="Proposals">
+      {% for tab in tabs %}
+      <a href="/?status={{ tab.status }}" {% if active == tab.status %}aria-current="page"{% endif %}>{{ tab.label }} <span class="count">{{ tab.count }}</span></a>
+      {% endfor %}
+      <a href="/locations" {% if active == "locations" %}aria-current="page"{% endif %}>All locations</a>
+    </nav>
+    <div class="runs">
+      {% if last_run %}<span class="last-run">Last check {{ last_run.finished_at | when }}</span>{% endif %}
+    </div>
+  </header>
+  {% if last_run and last_run.error %}
+  <p class="banner problem" role="alert">The last check failed, so this queue may be out of date. {{ last_run.error }}</p>
+  {% endif %}
+  {% if flash %}<p class="banner" role="status">{{ flash }}</p>{% endif %}
+  {% block body %}{% endblock %}
+</body>
+</html>

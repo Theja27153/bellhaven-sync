@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }} - Ownership review{% endblock %}
+{% block body %}
+<div class="split">
+  <nav class="queue" aria-label="Queue">
+    {% for group in groups %}
+    <section>
+      <h2>{{ group.label }} <span class="count">{{ group["items"] | length }}</span></h2>
+      <ul>
+        {% for row in group["items"] %}
+        <li><a href="/items/{{ row.key }}" {% if row.key == item.key %}aria-current="true"{% endif %}>
+          <span class="row-title">{{ row.title }}</span>
+          <span class="row-meta">{{ row.tag }}{% if row.error %}<b>Needs attention</b>{% elif row.caution and row.status == "pending" %}<b>Look closer</b>{% endif %}</span>
+        </a></li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endfor %}
+  </nav>
+
+  <main id="main" class="detail">
+    <header class="detail-head">
+      <p class="kind">{{ kinds[item.kind] }}</p>
+      <h1>{{ item.title }}</h1>
+      <p class="summary">{{ item.summary }}</p>
+      {% if item.caution and item.status == "pending" %}
+      <p class="look-closer"><b>Look closer.</b> {{ item.caution }}</p>
+      {% endif %}
+    </header>
+
+    {% if item.error %}<p class="callout problem" role="alert"><b>Not written.</b> {{ item.error }}</p>{% endif %}
+
+    {% if item.status == "applied" %}
+    <section class="callout done">
+      <h2>In the CRM since {{ item.decided_at | when }}</h2>
+      {% for write in item.progress.written %}
+      <p class="written-to">{{ "Created" if write.action == "create" else "Updated" }} {{ write.name }} <code>{{ write.account_id }}</code></p>
+      <dl class="stored">
+        {% for field, value in write.fields.items() %}<div><dt>{{ field_labels[field] }}</dt><dd>{{ value }}</dd></div>{% endfor %}
+        {% if write.note %}<div><dt>Note</dt><dd>{{ write.note }}</dd></div>{% endif %}
+      </dl>
+      {% endfor %}
+      <p class="fine">Values read back from the CRM after the write.</p>
+    </section>
+    {% elif item.status == "rejected" %}
+    <section class="callout">
+      <h2>Rejected {{ item.decided_at | when }}</h2>
+      <p>{{ item.reason or "No reason given." }} Nothing was written, and later checks won't bring it back.</p>
+    </section>
+    {% endif %}
+
+    {% if item.sop %}
+    <section class="sop {% if item.sop.hold %}hold{% endif %}">
+      <h2>Billing check</h2>
+      <dl class="figures">
+        <div><dt>Lifetime revenue</dt><dd>${{ "{:,}".format(item.sop.lifetime_revenue) }}</dd></div>
+        <div><dt>Open AR</dt><dd>${{ "{:,}".format(item.sop.outstanding_ar) }}</dd></div>
+      </dl>
+      <p><b>{{ "Billing needs the old account." if item.sop.hold else "No billing hold." }}</b> {{ item.sop.action }}</p>
+    </section>
+    {% endif %}
+
+    <section>
+      <h2>{{ "What changed" if item.status == "applied" else "What will change" }}</h2>
+      {% for target, rows in item.changes | by_target %}
+      <table class="changes">
+        <caption>{{ target }}</caption>
+        <colgroup><col class="col-label"><col><col></colgroup>
+        <thead class="sr"><tr><th>Field</th><th>Now</th><th>After</th></tr></thead>
+        <tbody>
+          {% for row in rows %}
+          <tr>
+            <th scope="row">{{ row.label }}</th>
+            {% if row.before is none %}
+            <td colspan="2"><span class="after">{{ row.after }}</span></td>
+            {% else %}
+            <td><span class="before{% if row.before == "Empty" %} is-empty{% endif %}">{{ row.before }}</span></td>
+            <td><span class="after">{{ row.after }}</span></td>
+            {% endif %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% endfor %}
+      {% for write in item.writes if write.note %}<p class="fine">Note on {{ "the new account" if write.action == "create" else "this account" }}: {{ write.note }}</p>{% endfor %}
+    </section>
+
+    <section>
+      <h2>Why</h2>
+      <ul class="reasons">{% for reason in item.reasons %}<li>{{ reason | urlize(target="_blank", rel="noopener") }}</li>{% endfor %}</ul>
+    </section>
+
+    {% if item.kind != "create" or item.ruled_out %}
+    <section>
+      <h2>Side by side</h2>
+      <div class="scroll" tabindex="0" role="region" aria-label="Side by side comparison">
+        <table class="compare">
+          <thead><tr><td></td>{% for column in item.comparison.columns %}<th scope="col">{{ column }}</th>{% endfor %}</tr></thead>
+          <tbody>
+            {% for row in item.comparison.rows %}
+            <tr>
+              <th scope="row">{{ row.label }}</th>
+              {% for cell in row.cells %}
+              <td>{% if row.label == "Account ID" %}<code>{{ cell.text }}</code>{% else %}{{ cell.text }}{% endif %}
+                {% if cell.agrees is not none %}<span class="verdict {{ "same" if cell.agrees else "differs" }}">{{ "same" if cell.agrees else "differs" }}</span>{% endif %}</td>
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if item.comparison.columns | length > 1 %}<p class="fine">Same and differs compare with the first column. Spelling variants such as Rd and Road count as the same.</p>{% endif %}
+    </section>
+    {% endif %}
+
+    {% if item.ruled_out %}
+    <section>
+      <h2>Looked similar, ruled out</h2>
+      <ul class="reasons">
+        {% for other in item.ruled_out %}<li><b>{{ other.name }}</b> ({{ other.parent }}). {{ other.why }} <code>{{ other.account_id }}</code></li>{% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+
+    {% if item.status == "pending" %}
+    <div class="decide">
+      <form method="post" action="/items/{{ item.key }}/approve">
+        <button class="button primary" data-busy="Writing...">Approve and write to CRM</button>
+      </form>
+      <form method="post" action="/items/{{ item.key }}/reject" class="reject">
+        <label class="sr" for="reason">Reason for rejecting (optional)</label>
+        <input id="reason" name="reason" placeholder="Reason (optional)" maxlength="300" autocomplete="off">
+        <button class="button" data-busy="Rejecting...">Reject</button>
+      </form>
+    </div>
+    {% elif item.status == "rejected" %}
+    <div class="decide">
+      <form method="post" action="/items/{{ item.key }}/reopen"><button class="button">Put back in the queue</button></form>
+    </div>
+    {% endif %}
+  </main>
+</div>
+{% endblock %}

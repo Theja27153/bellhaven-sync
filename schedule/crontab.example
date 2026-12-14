@@ -1,0 +1,6 @@
+# Runs every day at 06:00. Only reads, changes still need approval in the app.
+# Add with `crontab -e` and fix the paths. PATH needs the folder where uv is installed.
+PROJECT=/path/to/bellhaven-crm-sync
+PATH=/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin
+
+0 6 * * * cd "$PROJECT" && mkdir -p logs && uv run crm-sync run >> logs/run.log 2>&1

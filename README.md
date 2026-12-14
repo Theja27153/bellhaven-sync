@@ -1,50 +1,61 @@
-# Bellhaven CRM ownership sync
+# Bellhaven CRM Ownership Sync
 
-Keeps the CRM's facility → parent links in line with what Bellhaven Senior Living publishes on its website.
-It scrapes the website, compares it with every CRM account, and queues proposed fixes.
-A person reviews each fix in a small web app. Only approved fixes are written to the CRM.
+Scrapes the Bellhaven website, compares it with the CRM and creates proposals. I review them in a small local app, and only approved changes are written to the CRM.
 
 ## Setup
 
-Python 3.11+.
+You need [uv](https://docs.astral.sh/uv/).
 
-```bash
-pip install -r requirements.txt
-cp .env.example .env        # then put your API token in .env
+```sh
+cp .env.example .env      # add your CRM token
+uv run crm-sync run       # scrape, match and save proposals (read only)
+uv run crm-sync review    # review app on http://127.0.0.1:8010
+uv run pytest
 ```
 
-`.env` is git-ignored. The token is only ever read from the environment.
+The daily cron entry is in `schedule/crontab.example`. I used cron because decisions are saved in a local SQLite file, and a GitHub Actions runner would lose that file after every run.
 
-## Run
+## Results
 
-```bash
-python run_pipeline.py          # scrape + match + queue new proposals (never writes to the CRM)
-python run_pipeline.py --list   # same, and print every pending proposal
-streamlit run app.py            # review: Approve writes to the CRM, Reject just records it
-python verify.py                # check the CRM end state after approving
-```
+The site has 35 communities. 16 already matched the CRM. The rest gave 29 proposals:
 
-## Files
+| Type | Count | Facilities |
+|---|---|---|
+| Change parent | 4 | Lima, Findlay, Zanesville, Kettering |
+| CHOW, new account | 2 | Marietta, Tiffin |
+| CHOW, link only | 1 | Sandusky |
+| New account | 4 | Amberly Manor, Union Square, Batavia, Carlisle |
+| Duplicate | 7 | Monroe (2), Kettering (2), Owosso, Port Clinton, Erie |
+| Wrong or old name | 7 | Chagrin Falls, Chesterton, Willow Creek, Ashland, Grove City, Dayton, Sycamore Ridge |
+| Wrong address | 2 | Ashtabula (PO box), Portsmouth (ZIP) |
+| Needs Review | 2 | Coldwater, Alliance |
 
-| File | What it does |
-|---|---|
-| `scraper.py` | Crawls every page of the website (not only the directory) → `data/locations.json` with a source URL per location |
-| `crm.py` | Small API client. Token from `CRM_TOKEN` |
-| `matcher.py` | Matches locations to accounts, classifies them, applies the CHOW SOP, builds proposals. No API calls |
-| `store.py` | SQLite (`data/sync.db`): proposals and decisions. Makes re-runs safe |
-| `run_pipeline.py` | The daily job: scrape → match → queue |
-| `apply.py` | The only code that writes to the CRM. Runs one approved proposal, with safety checks |
-| `app.py` | Streamlit review app |
-| `verify.py` | Re-pulls the CRM and checks that approved changes landed and that a re-run proposes nothing |
-| `.github/workflows/daily.yml` | Daily schedule |
-| `explore.py` | One-off data exploration used at the start |
-| `WRITEUP.md` | Approach, decisions, AI use, next steps |
+## Matching
 
-## How it decides
+I match on street address plus city or ZIP, after normalizing things like "Road" and "Rd". Names are not reliable here. There is an Amberly Manor in Colorado that has nothing to do with the one in Hudson, OH. Name and city are only used when the CRM has no street, like the PO box for Ashtabula.
 
-- **Match:** the address is the key (street number + zip, with a street-number + city fallback). Name similarity only supports it. A name alone never makes a match.
-- **Proposal types:** `UPDATE` (name/address/care fix), `REPARENT`, `CHOW`, `CHOW_EXISTING`, `DUPLICATE`, `CREATE`, `ORPHAN_REVIEW`.
-- **CHOW SOP:** before any parent change, if `lifetime_revenue > 0` and `outstanding_ar > 0`, the old account is left as it is. A new account is created under the right parent (or an existing one is used), and the old account's `chow_current_account` points to it. Otherwise the account is re-parented directly.
-- **Safe re-runs:** each proposal has a stable key. Approved or rejected keys are never queued again. Proposals are built from the live CRM, so applied changes don't come back. Accounts already marked as duplicates or CHOW-linked are skipped.
+If a building has more than one account, I keep the one already under Bellhaven. If that doesn't settle it, I look at status, revenue, phone and administrator. The full order is in `_rank` in `crm_sync/matcher.py`, and the app shows the reason.
 
-See `WRITEUP.md` for the reasoning behind each choice.
+Findlay is only linked from the home page, not from the directory, so the scraper checks both.
+
+## Billing SOP
+
+If an account has revenue and open AR, its parent is not changed. A new account is created and `chow_current_account` is set on the old one. Nothing else on the old account is touched. Otherwise the parent is changed directly. This is checked when the proposal is made and again right before writing.
+
+- Marietta and Tiffin have open AR under Cedar Trail, so both get a new account.
+- Sandusky is no longer on the Bellhaven site, and Millstone already has an account at the same address. It has open AR, so I only link the old account to Millstone's.
+
+## Decisions I had to make
+
+- **Kettering:** there are three accounts, none under Bellhaven, with no revenue or contacts to tell them apart. One has no parent. The other two are under Harborview and Cedar Trail, and the About page says communities from both joined Bellhaven. I kept the Harborview one because its street is also written exactly as on the website ("Pike", while the Cedar Trail one has "Pk"). That is a weak tie-breaker, so this is the one I am least sure about.
+- **Coldwater and Alliance:** they are not on the site, but nothing shows who owns them now. I set them to Needs Review with a note and left the parent as it is.
+- **Names:** I use the exact name from the website. If it was a real rename, the old name goes in the note.
+- **Phones and contacts:** phone differences are shown but not changed, since the CRM number could be a direct line. Contacts on duplicate accounts are not moved.
+
+## Re-runs
+
+Each proposal has a key made from the account and the new values, so the same proposal gets the same key every day. Once it is approved or rejected, it is not proposed again.
+
+If the CRM record changed after the proposal was made, the app refuses to write and asks for a new run. If a CHOW stops halfway, approving it again continues from there and does not create a second account.
+
+If the scraper finds fewer communities than the directory says it has, the run stops.

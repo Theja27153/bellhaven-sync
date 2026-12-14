@@ -1,7 +1,8 @@
 .env
+.venv/
+data/
+logs/
 __pycache__/
 *.pyc
-.venv/
-data/*.db
-data/crm_snapshot.json
-*.zip
+.pytest_cache/
+.DS_Store

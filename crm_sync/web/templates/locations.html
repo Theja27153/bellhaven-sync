@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}All locations - Ownership review{% endblock %}
+{% block body %}
+<main id="main" class="wide">
+  <header class="detail-head">
+    <h1>All locations</h1>
+    {% if run %}<p class="summary">{{ run.locations | length }} communities on the website at the check on {{ run.finished_at | when }}. {{ run.stats.matched }} already matched the CRM.</p>{% endif %}
+  </header>
+  {% if run %}
+  <div class="scroll" tabindex="0" role="region" aria-label="All locations">
+    <table class="compare">
+      <thead><tr><th scope="col">Community</th><th scope="col">Address</th><th scope="col">Care</th><th scope="col">CRM account at the time</th><th scope="col">Result</th></tr></thead>
+      <tbody>
+        {% for row in run.locations %}
+        <tr>
+          <th scope="row"><a href="{{ row.location.url }}" target="_blank" rel="noopener">{{ row.location.name }}</a>{% if not row.location.in_directory %}<span class="sub">Home page only, not in the directory</span>{% endif %}</th>
+          <td>{{ row.location.street }}<span class="sub">{{ row.location.city }}, {{ row.location.state }} {{ row.location.zip }}</span></td>
+          <td>{{ row.location.care_offerings | join(", ") }}</td>
+          <td>{% if row.account %}{{ row.account.name }}<span class="sub">{{ row.account.parent }}</span>{% else %}None{% endif %}</td>
+          <td>{{ row.outcome }}{% if row.extra_accounts %}<span class="sub">{{ row.extra_accounts }} extra account{{ "s" if row.extra_accounts > 1 }}</span>{% endif %}
+            {% for key in row.proposals %}<a class="sub" href="/items/{{ key }}">See proposal{{ " " ~ loop.index if row.proposals | length > 1 }}</a>{% endfor %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p>Run a check to see how each community matches the CRM.</p>{% endif %}
+</main>
+{% endblock %}

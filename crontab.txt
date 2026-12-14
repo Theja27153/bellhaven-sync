@@ -1,2 +1,0 @@
-# Same job as a cron entry on any machine:
-17 11 * * * cd /path/to/bellhaven-sync && python run_pipeline.py >> data/sync.log 2>&1

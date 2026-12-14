@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block body %}
+<main id="main" class="blank">
+  {% if not last_run %}
+  <h1>No checks yet</h1>
+  <p>Run <code>uv run crm-sync run</code> to compare the website with the CRM and fill the queue.</p>
+  {% elif active == "pending" %}
+  <h1>Queue is empty</h1>
+  <p>Every proposal has been decided. New findings show up here after the next check.</p>
+  {% else %}
+  <h1>Nothing here yet</h1>
+  <p>Proposals show up here once you decide on them.</p>
+  {% endif %}
+</main>
+{% endblock %}
