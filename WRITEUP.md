@@ -70,4 +70,4 @@ I used Claude Code throughout, as a pair programmer. I directed it and checked w
 
 ## Time spent
 
-_[Fill in honestly before submitting.]_
+About 2 hours 43 minutes.
