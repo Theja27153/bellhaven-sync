@@ -1,10 +1,39 @@
 # Bellhaven CRM Ownership Sync
 
+[![CI](https://github.com/Theja27153/bellhaven-sync/actions/workflows/ci.yml/badge.svg)](https://github.com/Theja27153/bellhaven-sync/actions/workflows/ci.yml)
+
 Scrapes the Bellhaven website, compares it with the CRM and creates proposals. I review them in a small local app, and only approved changes are written to the CRM.
 
 The full writeup (approach, decisions, AI use, next steps) is in [WRITEUP.md](WRITEUP.md).
 
-## Setup
+## Architecture
+
+```text
+Operator website → scraper → normalized locations
+                                  ↓
+CRM read API → account/contact matcher → change proposals
+                                              ↓
+                                     local SQLite ledger
+                                              ↓
+                                  FastAPI review interface
+                                              ↓
+                                 approved changes → CRM API
+```
+
+The pipeline reads source data and records proposals locally. The review flow validates account state before applying approved writes, stores decisions, and resumes interrupted ownership transfers.
+
+## Evaluate locally (no CRM credentials required)
+
+The fixture-backed test suite exercises website scraping, address and ownership matching, approval/rejection, and CRM write safeguards against an in-process fake API. Install [uv](https://docs.astral.sh/uv/) and run:
+
+```sh
+uv sync --locked
+uv run --locked pytest
+```
+
+These tests do not connect to the live CRM.
+
+## Live integration setup
 
 You need [uv](https://docs.astral.sh/uv/).
 
@@ -12,7 +41,6 @@ You need [uv](https://docs.astral.sh/uv/).
 cp .env.example .env      # add your CRM token
 uv run crm-sync run       # scrape, match and save proposals (read only)
 uv run crm-sync review    # review app on http://127.0.0.1:8010
-uv run pytest
 ```
 
 The daily cron entry is in `schedule/crontab.example`. I used cron because decisions are saved in a local SQLite file, and a GitHub Actions runner would lose that file after every run.
