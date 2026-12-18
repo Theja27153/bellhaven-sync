@@ -1,0 +1,1607 @@
+{
+  "schema": 1,
+  "synthetic": true,
+  "locations": [
+    {
+      "location": {
+        "slug": "maple",
+        "url": "https://operator.example/communities/maple",
+        "name": "Demo Maple House",
+        "street": "101 Example Avenue",
+        "city": "Example Springs",
+        "state": "OH",
+        "zip": "00000",
+        "care_offerings": [
+          "Assisted Living"
+        ],
+        "administrator": "Demo administrator",
+        "phone": "(202) 555-0100",
+        "in_directory": true
+      },
+      "outcome": "Match",
+      "account": {
+        "account_id": "DEMO-101",
+        "name": "Demo Maple House",
+        "parent": "Bellhaven Demo"
+      },
+      "extra_accounts": 0,
+      "proposals": []
+    },
+    {
+      "location": {
+        "slug": "cedar",
+        "url": "https://operator.example/communities/cedar",
+        "name": "Demo Cedar House",
+        "street": "202 Example Avenue",
+        "city": "Example Springs",
+        "state": "OH",
+        "zip": "00000",
+        "care_offerings": [
+          "Assisted Living"
+        ],
+        "administrator": "Demo administrator",
+        "phone": "(202) 555-0100",
+        "in_directory": true
+      },
+      "outcome": "Wrong parent",
+      "account": {
+        "account_id": "DEMO-202",
+        "name": "Demo Cedar House",
+        "parent": "Example Former Operator"
+      },
+      "extra_accounts": 0,
+      "proposals": [
+        "18fe4b0090f7c76f"
+      ]
+    },
+    {
+      "location": {
+        "slug": "willow",
+        "url": "https://operator.example/communities/willow",
+        "name": "Demo Willow House",
+        "street": "303 Example Avenue",
+        "city": "Example Springs",
+        "state": "OH",
+        "zip": "00000",
+        "care_offerings": [
+          "Assisted Living"
+        ],
+        "administrator": "Demo administrator",
+        "phone": "(202) 555-0100",
+        "in_directory": true
+      },
+      "outcome": "Change of ownership",
+      "account": {
+        "account_id": "DEMO-303",
+        "name": "Demo Willow House",
+        "parent": "Example Former Operator"
+      },
+      "extra_accounts": 0,
+      "proposals": [
+        "9124fe43e3c1b9bc"
+      ]
+    },
+    {
+      "location": {
+        "slug": "juniper",
+        "url": "https://operator.example/communities/juniper",
+        "name": "Demo Juniper House",
+        "street": "404 Example Avenue",
+        "city": "Example Springs",
+        "state": "OH",
+        "zip": "00000",
+        "care_offerings": [
+          "Assisted Living"
+        ],
+        "administrator": "Demo administrator",
+        "phone": "(202) 555-0100",
+        "in_directory": true
+      },
+      "outcome": "Match",
+      "account": {
+        "account_id": "DEMO-404",
+        "name": "Demo Juniper House",
+        "parent": "Bellhaven Demo"
+      },
+      "extra_accounts": 1,
+      "proposals": [
+        "850c6d997f70c712"
+      ]
+    },
+    {
+      "location": {
+        "slug": "birch",
+        "url": "https://operator.example/communities/birch",
+        "name": "Demo Birch House",
+        "street": "505 Example Avenue",
+        "city": "Example Springs",
+        "state": "OH",
+        "zip": "00000",
+        "care_offerings": [
+          "Assisted Living"
+        ],
+        "administrator": "Demo administrator",
+        "phone": "(202) 555-0100",
+        "in_directory": true
+      },
+      "outcome": "No CRM account",
+      "account": null,
+      "extra_accounts": 0,
+      "proposals": [
+        "7c5a0d384b715db0"
+      ]
+    }
+  ],
+  "proposals": [
+    {
+      "key": "18fe4b0090f7c76f",
+      "kind": "reparent",
+      "subject": "DEMO-202",
+      "title": "Demo Cedar House",
+      "tag": "From Example Former Operator",
+      "summary": "Move from Example Former Operator to Bellhaven Demo.",
+      "caution": "",
+      "writes": [
+        {
+          "action": "update",
+          "fields": {
+            "parent_id": "DEMO-PARENT"
+          },
+          "account_id": "DEMO-202",
+          "note": "2026-01-01: Parent changed from Example Former Operator to Bellhaven Demo: the facility is listed on https://operator.example/communities/cedar.",
+          "expected": {
+            "name": "Demo Cedar House",
+            "parent_id": "DEMO-FORMER",
+            "billing_street": "202 Example Ave",
+            "billing_city": "Example Springs",
+            "billing_state": "OH",
+            "billing_zip": "00000",
+            "status": "Active",
+            "lifetime_revenue": 12000,
+            "outstanding_ar": 0,
+            "chow_current_account": "",
+            "duplicate_of_account": ""
+          }
+        }
+      ],
+      "changes": [
+        {
+          "target": "Demo Cedar House (DEMO-202)",
+          "label": "Parent company",
+          "before": "Example Former Operator",
+          "after": "Bellhaven Demo"
+        }
+      ],
+      "comparison": {
+        "columns": [
+          "Website",
+          "CRM account"
+        ],
+        "rows": [
+          {
+            "label": "Name",
+            "cells": [
+              {
+                "text": "Demo Cedar House",
+                "agrees": null
+              },
+              {
+                "text": "Demo Cedar House",
+                "agrees": true
+              }
+            ]
+          },
+          {
+            "label": "Street",
+            "cells": [
+              {
+                "text": "202 Example Avenue",
+                "agrees": null
+              },
+              {
+                "text": "202 Example Ave",
+                "agrees": true
+              }
+            ]
+          },
+          {
+            "label": "City",
+            "cells": [
+              {
+                "text": "Example Springs, OH",
+                "agrees": null
+              },
+              {
+                "text": "Example Springs, OH",
+                "agrees": true
+              }
+            ]
+          },
+          {
+            "label": "ZIP",
+            "cells": [
+              {
+                "text": "00000",
+                "agrees": null
+              },
+              {
+                "text": "00000",
+                "agrees": true
+              }
+            ]
+          },
+          {
+            "label": "Care",
+            "cells": [
+              {
+                "text": "Assisted Living",
+                "agrees": null
+              },
+              {
+                "text": "Assisted Living",
+                "agrees": true
+              }
+            ]
+          },
+          {
+            "label": "Phone",
+            "cells": [
+              {
+                "text": "(202) 555-0100",
+                "agrees": null
+              },
+              {
+                "text": "(202) 555-0100",
+                "agrees": true
+              }
+            ]
+          },
+          {
+            "label": "Contacts",
+            "cells": [
+              {
+                "text": "Demo administrator (Administrator)",
+                "agrees": null
+              },
+              {
+                "text": "None",
+                "agrees": null
+              }
+            ]
+          },
+          {
+            "label": "Parent",
+            "cells": [
+              {
+                "text": "",
+                "agrees": null
+              },
+              {
+                "text": "Example Former Operator",
+                "agrees": null
+              }
+            ]
+          },
+          {
+            "label": "Status",
+            "cells": [
+              {
+                "text": "",
+                "agrees": null
+              },
+              {
+                "text": "Active",
+                "agrees": null
+              }
+            ]
+          },
+          {
+            "label": "Revenue",
+            "cells": [
+              {
+                "text": "",
+                "agrees": null
+              },
+              {
+                "text": "$12,000",
+                "agrees": null
+              }
+            ]
+          },
+          {
+            "label": "Open AR",
+            "cells": [
+              {
+                "text": "",
+                "agrees": null
+              },
+              {
+                "text": "$0",
+                "agrees": null
+              }
+            ]
+          },
+          {
+            "label": "Account ID",
+            "cells": [
+              {
+                "text": "",
+                "agrees": null
+              },
+              {
+                "text": "DEMO-202",
+                "agrees": null
+              }
+            ]
+          }
+        ]
+      },
+      "reasons": [
+        "Same street address as the website.",
+        "Same phone number as the website."
+      ],
+      "ruled_out": [
+        {
+          "account_id": "DEMO-101",
+          "name": "Demo Maple House",
+          "parent": "Bellhaven Demo",
+          "why": "Different street: 101 Example Ave."
+        },
+        {
+          "account_id": "DEMO-303",
+          "name": "Demo Willow House",
+          "parent": "Example Former Operator",
+          "why": "Different street: 303 Example Avenue."
+        },
+        {
+          "account_id": "DEMO-404",
+          "name": "Demo Juniper House",
+          "parent": "Bellhaven Demo",
+          "why": "Different street: 404 Example Avenue."
+        },
+        {
+          "account_id": "DEMO-405",
+          "name": "Demo Juniper House Copy",
+          "parent": "Example Former Operator",
+          "why": "Different street: 404 Example Ave."
+        },
+        {
+          "account_id": "DEMO-606",
+          "name": "Demo Legacy House",
+          "parent": "Bellhaven Demo",
+          "why": "Different street: 606 Example Avenue."
+        }
+      ],
+      "sop": {
+        "lifetime_revenue": 12000,
+        "outstanding_ar": 0,
+        "hold": false,
+        "action": "Re-parent the existing account directly."
+      },
+      "requires": null
+    },
+    {
+      "key": "9124fe43e3c1b9bc",
+      "kind": "chow_create",
+      "subject": "DEMO-303",
+      "title": "Demo Willow House",
+      "tag": "From Example Former Operator, open AR",
+      "summary": "Moved from Example Former Operator with open AR. Create a new account and link the old one to it.",
+      "caution": "",
+      "writes": [
+        {
+          "action": "create",
+          "fields": {
+            "name": "Demo Willow House",
+            "parent_id": "DEMO-PARENT",
+            "billing_street": "303 Example Avenue",
+            "billing_city": "Example Springs",
+            "billing_state": "OH",
+            "billing_zip": "00000",
+            "care_type": "Assisted Living",
+            "phone": "(202) 555-0100",
+            "status": "Active"
+          },
+          "account_id": "",
+          "note": "2026-01-01: Change of ownership: Example Former Operator to Bellhaven Demo. Earlier account DEMO-303 is kept as is for billing.",
+          "expected": {}
+        },
+        {
+          "action": "update",
+          "fields": {
+            "chow_current_account": "$new_account"
+          },
+          "account_id": "DEMO-303",
+          "note": "",
+          "expected": {
+            "name": "Demo Willow House",
+            "parent_id": "DEMO-FORMER",
+            "billing_street": "303 Example Avenue",
+            "billing_city": "Example Springs",
+            "billing_state": "OH",
+            "billing_zip": "00000",
+            "status": "Active",
+            "lifetime_revenue": 24000,
+            "outstanding_ar": 1800,
+            "chow_current_account": "",
+            "duplicate_of_account": ""
+          }
+        }
+      ],
+      "changes": [
+        {
+          "target": "New account",
+          "label": "Name",
+          "before": null,
+          "after": "Demo Willow House"
+        },
+        {
+          "target": "New account",
+          "label": "Address",
+          "before": null,
+          "after": "303 Example Avenue, Example Springs, OH 00000"
+        },
+        {
+          "target": "New account",
+          "label": "Parent company",
+          "before": null,
+          "after": "Bellhaven Demo"
+        },
+        {
+          "target": "New account",
+          "label": "Care type",
+          "before": null,
+          "after": "Assisted Living"
+        },
+        {
+          "target": "New account",
+          "label": "Phone",
+          "before": null,
+          "after": "(202) 555-0100"
+        },
+        {
+          "target": "New account",
+          "label": "Status",
+          "before": null,
+          "after": "Active"
+        },
+        {
+          "target": "Demo Willow House (DEMO-303)",
+          "label": "CHOW: current account",
+          "before": "Empty",
+          "after": "The new account above"
+        }
+      ],
+      "comparison": {
+        "columns": [
+          "Website",
+          "Old CRM account"
+        ],
+        "rows": [
+          {
+            "label": "Name",
+            "cells": [
+              {
+                "text": "Demo Willow House",
+                "agrees": null
+              },
+              {
+                "text": "Demo Willow House",
+                "agrees": true
+              }
+            ]
+          },
+          {
+            "label": "Street",
+            "cells": [
+              {
+                "text": "303 Example Avenue",
+                "agrees": null
+              },
+              {
+                "text": "303 Example Avenue",
+                "agrees": true
+              }
+            ]
+          },
+          {
+            "label": "City",
+            "cells": [
+              {
+                "text": "Example Springs, OH",
+                "agrees": null
+              },
+              {
+                "text": "Example Springs, OH",
+                "agrees": true
+              }
+            ]
+          },
+          {
+            "label": "ZIP",
+            "cells": [
+              {
+                "text": "00000",
+                "agrees": null
+              },
+              {
+                "text": "00000",
+                "agrees": true
+              }
+            ]
+          },
+          {
+            "label": "Care",
+            "cells": [
+              {
+                "text": "Assisted Living",
+                "agrees": null
+              },
+              {
+                "text": "Assisted Living",
+                "agrees": true
+              }
+            ]
+          },
+          {
+            "label": "Phone",
+            "cells": [
+              {
+                "text": "(202) 555-0100",
+                "agrees": null
+              },
+              {
+                "text": "(202) 555-0100",
+                "agrees": true
+              }
+            ]
+          },
+          {
+            "label": "Contacts",
+            "cells": [
+              {
+                "text": "Demo administrator (Administrator)",
+                "agrees": null
+              },
+              {
+                "text": "None",
+                "agrees": null
+              }
+            ]
+          },
+          {
+            "label": "Parent",
+            "cells": [
+              {
+                "text": "",
+                "agrees": null
+              },
+              {
+                "text": "Example Former Operator",
+                "agrees": null
+              }
+            ]
+          },
+          {
+            "label": "Status",
+            "cells": [
+              {
+                "text": "",
+                "agrees": null
+              },
+              {
+                "text": "Active",
+                "agrees": null
+              }
+            ]
+          },
+          {
+            "label": "Revenue",
+            "cells": [
+              {
+                "text": "",
+                "agrees": null
+              },
+              {
+                "text": "$24,000",
+                "agrees": null
+              }
+            ]
+          },
+          {
+            "label": "Open AR",
+            "cells": [
+              {
+                "text": "",
+                "agrees": null
+              },
+              {
+                "text": "$1,800",
+                "agrees": null
+              }
+            ]
+          },
+          {
+            "label": "Account ID",
+            "cells": [
+              {
+                "text": "",
+                "agrees": null
+              },
+              {
+                "text": "DEMO-303",
+                "agrees": null
+              }
+            ]
+          }
+        ]
+      },
+      "reasons": [
+        "Same street address as the website.",
+        "Same phone number as the website."
+      ],
+      "ruled_out": [],
+      "sop": {
+        "lifetime_revenue": 24000,
+        "outstanding_ar": 1800,
+        "hold": true,
+        "action": "Keep the old account unchanged, create a new one, and link old to new."
+      },
+      "requires": null
+    },
+    {
+      "key": "850c6d997f70c712",
+      "kind": "duplicate",
+      "subject": "DEMO-405",
+      "title": "Demo Juniper House Copy",
+      "tag": "Keep Demo Juniper House",
+      "summary": "Second account for the same building. Mark it Inactive and point it to 'Demo Juniper House'.",
+      "caution": "Only the address links this account to the one being kept.",
+      "writes": [
+        {
+          "action": "update",
+          "fields": {
+            "duplicate_of_account": "DEMO-404",
+            "status": "Inactive"
+          },
+          "account_id": "DEMO-405",
+          "note": "2026-01-01: Duplicate of DEMO-404: same facility at the same address.",
+          "expected": {
+            "name": "Demo Juniper House Copy",
+            "parent_id": "DEMO-FORMER",
+            "billing_street": "404 Example Ave",
+            "billing_city": "Example Springs",
+            "billing_state": "OH",
+            "billing_zip": "00000",
+            "status": "Active",
+            "lifetime_revenue": 0,
+            "outstanding_ar": 0,
+            "chow_current_account": "",
+            "duplicate_of_account": ""
+          }
+        }
+      ],
+      "changes": [
+        {
+          "target": "Demo Juniper House Copy (DEMO-405)",
+          "label": "Duplicate of",
+          "before": "Empty",
+          "after": "Demo Juniper House (DEMO-404)"
+        },
+        {
+          "target": "Demo Juniper House Copy (DEMO-405)",
+          "label": "Status",
+          "before": "Active",
+          "after": "Inactive"
+        }
+      ],
+      "comparison": {
+        "columns": [
+          "Website",
+          "This account",
+          "Account to keep"
+        ],
+        "rows": [
+          {
+            "label": "Name",
+            "cells": [
+              {
+                "text": "Demo Juniper House",
+                "agrees": null
+              },
+              {
+                "text": "Demo Juniper House Copy",
+                "agrees": false
+              },
+              {
+                "text": "Demo Juniper House",
+                "agrees": true
+              }
+            ]
+          },
+          {
+            "label": "Street",
+            "cells": [
+              {
+                "text": "404 Example Avenue",
+                "agrees": null
+              },
+              {
+                "text": "404 Example Ave",
+                "agrees": true
+              },
+              {
+                "text": "404 Example Avenue",
+                "agrees": true
+              }
+            ]
+          },
+          {
+            "label": "City",
+            "cells": [
+              {
+                "text": "Example Springs, OH",
+                "agrees": null
+              },
+              {
+                "text": "Example Springs, OH",
+                "agrees": true
+              },
+              {
+                "text": "Example Springs, OH",
+                "agrees": true
+              }
+            ]
+          },
+          {
+            "label": "ZIP",
+            "cells": [
+              {
+                "text": "00000",
+                "agrees": null
+              },
+              {
+                "text": "00000",
+                "agrees": true
+              },
+              {
+                "text": "00000",
+                "agrees": true
+              }
+            ]
+          },
+          {
+            "label": "Care",
+            "cells": [
+              {
+                "text": "Assisted Living",
+                "agrees": null
+              },
+              {
+                "text": "Assisted Living",
+                "agrees": true
+              },
+              {
+                "text": "Assisted Living",
+                "agrees": true
+              }
+            ]
+          },
+          {
+            "label": "Phone",
+            "cells": [
+              {
+                "text": "(202) 555-0100",
+                "agrees": null
+              },
+              {
+                "text": "(202) 555-0100",
+                "agrees": true
+              },
+              {
+                "text": "(202) 555-0100",
+                "agrees": true
+              }
+            ]
+          },
+          {
+            "label": "Contacts",
+            "cells": [
+              {
+                "text": "Demo administrator (Administrator)",
+                "agrees": null
+              },
+              {
+                "text": "None",
+                "agrees": null
+              },
+              {
+                "text": "None",
+                "agrees": null
+              }
+            ]
+          },
+          {
+            "label": "Parent",
+            "cells": [
+              {
+                "text": "",
+                "agrees": null
+              },
+              {
+                "text": "Example Former Operator",
+                "agrees": null
+              },
+              {
+                "text": "Bellhaven Demo",
+                "agrees": null
+              }
+            ]
+          },
+          {
+            "label": "Status",
+            "cells": [
+              {
+                "text": "",
+                "agrees": null
+              },
+              {
+                "text": "Active",
+                "agrees": null
+              },
+              {
+                "text": "Active",
+                "agrees": null
+              }
+            ]
+          },
+          {
+            "label": "Revenue",
+            "cells": [
+              {
+                "text": "",
+                "agrees": null
+              },
+              {
+                "text": "$0",
+                "agrees": null
+              },
+              {
+                "text": "$0",
+                "agrees": null
+              }
+            ]
+          },
+          {
+            "label": "Open AR",
+            "cells": [
+              {
+                "text": "",
+                "agrees": null
+              },
+              {
+                "text": "$0",
+                "agrees": null
+              },
+              {
+                "text": "$0",
+                "agrees": null
+              }
+            ]
+          },
+          {
+            "label": "Account ID",
+            "cells": [
+              {
+                "text": "",
+                "agrees": null
+              },
+              {
+                "text": "DEMO-405",
+                "agrees": null
+              },
+              {
+                "text": "DEMO-404",
+                "agrees": null
+              }
+            ]
+          }
+        ]
+      },
+      "reasons": [
+        "Both accounts are at 404 Example Avenue, Example Springs, OH. The website lists one community there.",
+        "Kept 'Demo Juniper House' over this one because it already sits under the right parent."
+      ],
+      "ruled_out": [],
+      "sop": null,
+      "requires": {
+        "account_id": "DEMO-404",
+        "name": "Demo Juniper House",
+        "parent_id": "DEMO-PARENT",
+        "parent": "Bellhaven Demo"
+      }
+    },
+    {
+      "key": "7c5a0d384b715db0",
+      "kind": "create",
+      "subject": "birch",
+      "title": "Demo Birch House",
+      "tag": "Example Springs, OH",
+      "summary": "On the website with no CRM account. Create it under Bellhaven Demo.",
+      "caution": "A similar account exists. Make sure it really is a different facility.",
+      "writes": [
+        {
+          "action": "create",
+          "fields": {
+            "name": "Demo Birch House",
+            "parent_id": "DEMO-PARENT",
+            "billing_street": "505 Example Avenue",
+            "billing_city": "Example Springs",
+            "billing_state": "OH",
+            "billing_zip": "00000",
+            "care_type": "Assisted Living",
+            "phone": "(202) 555-0100",
+            "status": "Active"
+          },
+          "account_id": "",
+          "note": "2026-01-01: Added from the Bellhaven Demo website: https://operator.example/communities/birch",
+          "expected": {}
+        }
+      ],
+      "changes": [
+        {
+          "target": "New account",
+          "label": "Name",
+          "before": null,
+          "after": "Demo Birch House"
+        },
+        {
+          "target": "New account",
+          "label": "Address",
+          "before": null,
+          "after": "505 Example Avenue, Example Springs, OH 00000"
+        },
+        {
+          "target": "New account",
+          "label": "Parent company",
+          "before": null,
+          "after": "Bellhaven Demo"
+        },
+        {
+          "target": "New account",
+          "label": "Care type",
+          "before": null,
+          "after": "Assisted Living"
+        },
+        {
+          "target": "New account",
+          "label": "Phone",
+          "before": null,
+          "after": "(202) 555-0100"
+        },
+        {
+          "target": "New account",
+          "label": "Status",
+          "before": null,
+          "after": "Active"
+        }
+      ],
+      "comparison": {
+        "columns": [
+          "Website",
+          "Ruled out",
+          "Ruled out",
+          "Ruled out",
+          "Ruled out",
+          "Ruled out",
+          "Ruled out"
+        ],
+        "rows": [
+          {
+            "label": "Name",
+            "cells": [
+              {
+                "text": "Demo Birch House",
+                "agrees": null
+              },
+              {
+                "text": "Demo Maple House",
+                "agrees": false
+              },
+              {
+                "text": "Demo Cedar House",
+                "agrees": false
+              },
+              {
+                "text": "Demo Willow House",
+                "agrees": false
+              },
+              {
+                "text": "Demo Juniper House",
+                "agrees": false
+              },
+              {
+                "text": "Demo Juniper House Copy",
+                "agrees": false
+              },
+              {
+                "text": "Demo Legacy House",
+                "agrees": false
+              }
+            ]
+          },
+          {
+            "label": "Street",
+            "cells": [
+              {
+                "text": "505 Example Avenue",
+                "agrees": null
+              },
+              {
+                "text": "101 Example Ave",
+                "agrees": false
+              },
+              {
+                "text": "202 Example Ave",
+                "agrees": false
+              },
+              {
+                "text": "303 Example Avenue",
+                "agrees": false
+              },
+              {
+                "text": "404 Example Avenue",
+                "agrees": false
+              },
+              {
+                "text": "404 Example Ave",
+                "agrees": false
+              },
+              {
+                "text": "606 Example Avenue",
+                "agrees": false
+              }
+            ]
+          },
+          {
+            "label": "City",
+            "cells": [
+              {
+                "text": "Example Springs, OH",
+                "agrees": null
+              },
+              {
+                "text": "Example Springs, OH",
+                "agrees": true
+              },
+              {
+                "text": "Example Springs, OH",
+                "agrees": true
+              },
+              {
+                "text": "Example Springs, OH",
+                "agrees": true
+              },
+              {
+                "text": "Example Springs, OH",
+                "agrees": true
+              },
+              {
+                "text": "Example Springs, OH",
+                "agrees": true
+              },
+              {
+                "text": "Example Springs, OH",
+                "agrees": true
+              }
+            ]
+          },
+          {
+            "label": "ZIP",
+            "cells": [
+              {
+                "text": "00000",
+                "agrees": null
+              },
+              {
+                "text": "00000",
+                "agrees": true
+              },
+              {
+                "text": "00000",
+                "agrees": true
+              },
+              {
+                "text": "00000",
+                "agrees": true
+              },
+              {
+                "text": "00000",
+                "agrees": true
+              },
+              {
+                "text": "00000",
+                "agrees": true
+              },
+              {
+                "text": "00000",
+                "agrees": true
+              }
+            ]
+          },
+          {
+            "label": "Care",
+            "cells": [
+              {
+                "text": "Assisted Living",
+                "agrees": null
+              },
+              {
+                "text": "Assisted Living",
+                "agrees": true
+              },
+              {
+                "text": "Assisted Living",
+                "agrees": true
+              },
+              {
+                "text": "Assisted Living",
+                "agrees": true
+              },
+              {
+                "text": "Assisted Living",
+                "agrees": true
+              },
+              {
+                "text": "Assisted Living",
+                "agrees": true
+              },
+              {
+                "text": "Assisted Living",
+                "agrees": true
+              }
+            ]
+          },
+          {
+            "label": "Phone",
+            "cells": [
+              {
+                "text": "(202) 555-0100",
+                "agrees": null
+              },
+              {
+                "text": "(202) 555-0100",
+                "agrees": true
+              },
+              {
+                "text": "(202) 555-0100",
+                "agrees": true
+              },
+              {
+                "text": "(202) 555-0100",
+                "agrees": true
+              },
+              {
+                "text": "(202) 555-0100",
+                "agrees": true
+              },
+              {
+                "text": "(202) 555-0100",
+                "agrees": true
+              },
+              {
+                "text": "(202) 555-0100",
+                "agrees": true
+              }
+            ]
+          },
+          {
+            "label": "Contacts",
+            "cells": [
+              {
+                "text": "Demo administrator (Administrator)",
+                "agrees": null
+              },
+              {
+                "text": "None",
+                "agrees": null
+              },
+              {
+                "text": "None",
+                "agrees": null
+              },
+              {
+                "text": "None",
+                "agrees": null
+              },
+              {
+                "text": "None",
+                "agrees": null
+              },
+              {
+                "text": "None",
+                "agrees": null
+              },
+              {
+                "text": "None",
+                "agrees": null
+              }
+            ]
+          },
+          {
+            "label": "Parent",
+            "cells": [
+              {
+                "text": "",
+                "agrees": null
+              },
+              {
+                "text": "Bellhaven Demo",
+                "agrees": null
+              },
+              {
+                "text": "Example Former Operator",
+                "agrees": null
+              },
+              {
+                "text": "Example Former Operator",
+                "agrees": null
+              },
+              {
+                "text": "Bellhaven Demo",
+                "agrees": null
+              },
+              {
+                "text": "Example Former Operator",
+                "agrees": null
+              },
+              {
+                "text": "Bellhaven Demo",
+                "agrees": null
+              }
+            ]
+          },
+          {
+            "label": "Status",
+            "cells": [
+              {
+                "text": "",
+                "agrees": null
+              },
+              {
+                "text": "Active",
+                "agrees": null
+              },
+              {
+                "text": "Active",
+                "agrees": null
+              },
+              {
+                "text": "Active",
+                "agrees": null
+              },
+              {
+                "text": "Active",
+                "agrees": null
+              },
+              {
+                "text": "Active",
+                "agrees": null
+              },
+              {
+                "text": "Active",
+                "agrees": null
+              }
+            ]
+          },
+          {
+            "label": "Revenue",
+            "cells": [
+              {
+                "text": "",
+                "agrees": null
+              },
+              {
+                "text": "$0",
+                "agrees": null
+              },
+              {
+                "text": "$12,000",
+                "agrees": null
+              },
+              {
+                "text": "$24,000",
+                "agrees": null
+              },
+              {
+                "text": "$0",
+                "agrees": null
+              },
+              {
+                "text": "$0",
+                "agrees": null
+              },
+              {
+                "text": "$0",
+                "agrees": null
+              }
+            ]
+          },
+          {
+            "label": "Open AR",
+            "cells": [
+              {
+                "text": "",
+                "agrees": null
+              },
+              {
+                "text": "$0",
+                "agrees": null
+              },
+              {
+                "text": "$0",
+                "agrees": null
+              },
+              {
+                "text": "$1,800",
+                "agrees": null
+              },
+              {
+                "text": "$0",
+                "agrees": null
+              },
+              {
+                "text": "$0",
+                "agrees": null
+              },
+              {
+                "text": "$0",
+                "agrees": null
+              }
+            ]
+          },
+          {
+            "label": "Account ID",
+            "cells": [
+              {
+                "text": "",
+                "agrees": null
+              },
+              {
+                "text": "DEMO-101",
+                "agrees": null
+              },
+              {
+                "text": "DEMO-202",
+                "agrees": null
+              },
+              {
+                "text": "DEMO-303",
+                "agrees": null
+              },
+              {
+                "text": "DEMO-404",
+                "agrees": null
+              },
+              {
+                "text": "DEMO-405",
+                "agrees": null
+              },
+              {
+                "text": "DEMO-606",
+                "agrees": null
+              }
+            ]
+          }
+        ]
+      },
+      "reasons": [
+        "No CRM account has this street address, and none in Example Springs, OH has this name.",
+        "Listed in the website's community directory: https://operator.example/communities/birch"
+      ],
+      "ruled_out": [
+        {
+          "account_id": "DEMO-101",
+          "name": "Demo Maple House",
+          "parent": "Bellhaven Demo",
+          "why": "Different street: 101 Example Ave."
+        },
+        {
+          "account_id": "DEMO-202",
+          "name": "Demo Cedar House",
+          "parent": "Example Former Operator",
+          "why": "Different street: 202 Example Ave."
+        },
+        {
+          "account_id": "DEMO-303",
+          "name": "Demo Willow House",
+          "parent": "Example Former Operator",
+          "why": "Different street: 303 Example Avenue."
+        },
+        {
+          "account_id": "DEMO-404",
+          "name": "Demo Juniper House",
+          "parent": "Bellhaven Demo",
+          "why": "Different street: 404 Example Avenue."
+        },
+        {
+          "account_id": "DEMO-405",
+          "name": "Demo Juniper House Copy",
+          "parent": "Example Former Operator",
+          "why": "Different street: 404 Example Ave."
+        },
+        {
+          "account_id": "DEMO-606",
+          "name": "Demo Legacy House",
+          "parent": "Bellhaven Demo",
+          "why": "Different street: 606 Example Avenue."
+        }
+      ],
+      "sop": null,
+      "requires": null
+    },
+    {
+      "key": "a90e1cbe76770eed",
+      "kind": "needs_review",
+      "subject": "DEMO-606",
+      "title": "Demo Legacy House",
+      "tag": "Example Springs, OH",
+      "summary": "Not on the Bellhaven Demo website. Possibly sold or closed: confirm the current owner.",
+      "caution": "This only flags the account. Someone still has to find out what happened.",
+      "writes": [
+        {
+          "action": "update",
+          "fields": {
+            "status": "Needs Review"
+          },
+          "account_id": "DEMO-606",
+          "note": "2026-01-01: Not on the Bellhaven Demo website. Possibly sold or closed: confirm the current owner.",
+          "expected": {
+            "name": "Demo Legacy House",
+            "parent_id": "DEMO-PARENT",
+            "billing_street": "606 Example Avenue",
+            "billing_city": "Example Springs",
+            "billing_state": "OH",
+            "billing_zip": "00000",
+            "status": "Active",
+            "lifetime_revenue": 0,
+            "outstanding_ar": 0,
+            "chow_current_account": "",
+            "duplicate_of_account": ""
+          }
+        }
+      ],
+      "changes": [
+        {
+          "target": "Demo Legacy House (DEMO-606)",
+          "label": "Status",
+          "before": "Active",
+          "after": "Needs Review"
+        }
+      ],
+      "comparison": {
+        "columns": [
+          "CRM account"
+        ],
+        "rows": [
+          {
+            "label": "Name",
+            "cells": [
+              {
+                "text": "Demo Legacy House",
+                "agrees": null
+              }
+            ]
+          },
+          {
+            "label": "Street",
+            "cells": [
+              {
+                "text": "606 Example Avenue",
+                "agrees": null
+              }
+            ]
+          },
+          {
+            "label": "City",
+            "cells": [
+              {
+                "text": "Example Springs, OH",
+                "agrees": null
+              }
+            ]
+          },
+          {
+            "label": "ZIP",
+            "cells": [
+              {
+                "text": "00000",
+                "agrees": null
+              }
+            ]
+          },
+          {
+            "label": "Care",
+            "cells": [
+              {
+                "text": "Assisted Living",
+                "agrees": null
+              }
+            ]
+          },
+          {
+            "label": "Phone",
+            "cells": [
+              {
+                "text": "(202) 555-0100",
+                "agrees": null
+              }
+            ]
+          },
+          {
+            "label": "Contacts",
+            "cells": [
+              {
+                "text": "None",
+                "agrees": null
+              }
+            ]
+          },
+          {
+            "label": "Parent",
+            "cells": [
+              {
+                "text": "Bellhaven Demo",
+                "agrees": null
+              }
+            ]
+          },
+          {
+            "label": "Status",
+            "cells": [
+              {
+                "text": "Active",
+                "agrees": null
+              }
+            ]
+          },
+          {
+            "label": "Revenue",
+            "cells": [
+              {
+                "text": "$0",
+                "agrees": null
+              }
+            ]
+          },
+          {
+            "label": "Open AR",
+            "cells": [
+              {
+                "text": "$0",
+                "agrees": null
+              }
+            ]
+          },
+          {
+            "label": "Account ID",
+            "cells": [
+              {
+                "text": "DEMO-606",
+                "agrees": null
+              }
+            ]
+          }
+        ]
+      },
+      "reasons": [
+        "Not among the 5 communities on the Bellhaven Demo website.",
+        "No other CRM account is at this address, so there is no sign of who runs it now.",
+        "The parent stays as is until someone confirms the new owner. Dropping off a website is not proof of a closure."
+      ],
+      "ruled_out": [],
+      "sop": null,
+      "requires": null
+    }
+  ]
+}

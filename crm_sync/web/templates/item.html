@@ -28,7 +28,7 @@
       {% endif %}
     </header>
 
-    {% if item.error %}<p class="callout problem" role="alert"><b>Not written.</b> {{ item.error }}</p>{% endif %}
+    {% if item.error %}<p class="callout problem" role="alert"><b>{{ "Partial write" if item.progress.written else "Approval needs attention" }}.</b> {{ item.error }}</p>{% endif %}
 
     {% if item.status == "applied" %}
     <section class="callout done">
@@ -125,17 +125,23 @@
     {% if item.status == "pending" %}
     <div class="decide">
       <form method="post" action="/items/{{ item.key }}/approve">
-        <button class="button primary" data-busy="Writing...">Approve and write to CRM</button>
+        <input type="hidden" name="form_token" value="{{ csrf_token }}">
+        <button class="button primary" data-busy="Writing...">{{ "Resume approval" if item.progress.written else "Approve and write to CRM" }}</button>
       </form>
+      {% if not item.progress.written %}
       <form method="post" action="/items/{{ item.key }}/reject" class="reject">
+        <input type="hidden" name="form_token" value="{{ csrf_token }}">
         <label class="sr" for="reason">Reason for rejecting (optional)</label>
         <input id="reason" name="reason" placeholder="Reason (optional)" maxlength="300" autocomplete="off">
         <button class="button" data-busy="Rejecting...">Reject</button>
       </form>
+      {% else %}
+      <p>Some changes were written. Resume approval or reconcile the remaining changes manually.</p>
+      {% endif %}
     </div>
     {% elif item.status == "rejected" %}
     <div class="decide">
-      <form method="post" action="/items/{{ item.key }}/reopen"><button class="button">Put back in the queue</button></form>
+      <form method="post" action="/items/{{ item.key }}/reopen"><input type="hidden" name="form_token" value="{{ csrf_token }}"><button class="button">Put back in the queue</button></form>
     </div>
     {% endif %}
   </main>

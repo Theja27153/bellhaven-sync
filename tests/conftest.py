@@ -2,6 +2,7 @@ from datetime import date
 
 import pytest
 from fastapi.testclient import TestClient
+from bs4 import BeautifulSoup
 
 from crm_sync.config import Config
 from crm_sync.crm import Crm
@@ -26,7 +27,7 @@ class World:
         self.config = Config("token", URL, f"{URL}/api/v1", OPERATOR, tmp_path / "ledger.db")
         self.crm = Crm(self.config.crm_api_url, "token", self.http)
         self.store = Store(self.config.db_path)
-        self.ui = TestClient(create_app(self.store, self.crm))
+        self.ui = TestClient(create_app(self.store, self.crm), base_url="http://127.0.0.1")
 
     def account(self, name: str, parent: str | None = None) -> dict:
         found = [a for a in self.crm.accounts() if a["name"] == name and (parent is None or a["parent_name"].startswith(parent))]
@@ -47,8 +48,19 @@ class World:
     def find(self, kind: str, title: str) -> dict:
         return next(i for i in self.pending() if (i["kind"], i["title"]) == (kind, title))
 
+    def form_token(self, path: str) -> str:
+        page = self.ui.get(path.rsplit("/", 1)[0])
+        soup = BeautifulSoup(page.text, "html.parser")
+        field = soup.select_one('input[name="form_token"]')
+        if field:
+            self._form_token = field["value"]
+        return self._form_token
+
+    def post(self, path: str, data: dict | None = None):
+        return self.ui.post(path, data={**(data or {}), "form_token": self.form_token(path)})
+
     def approve(self, item: dict) -> None:
-        self.ui.post(f"/items/{item['key']}/approve")
+        self.post(f"/items/{item['key']}/approve")
 
     def approve_all(self) -> None:
         while groups := self.pending():

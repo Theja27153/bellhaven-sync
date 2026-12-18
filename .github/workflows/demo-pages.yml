@@ -1,0 +1,37 @@
+name: Deploy synthetic demo
+on:
+  push:
+    branches: [main]
+    paths: [demo/**, crm_sync/**, .github/workflows/demo-pages.yml, pyproject.toml, uv.lock]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: bellhaven-demo-pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - name: Verify synthetic fixture and test matcher
+        run: |
+          uv run --locked python -m crm_sync.demo
+          git diff --exit-code -- demo/data.json
+          uv run --locked pytest
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: demo
+      - name: Deploy demo only
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -37,12 +37,29 @@ class Crm:
 
     def _list(self, resource: str, filters: dict) -> list[dict]:
         rows: list[dict] = []
+        seen: set[str] = set()
+        id_field = "account_id" if resource == "accounts" else "contact_id"
+        expected_total = None
         page = 1
         while True:
             body = self._get(resource, params={**filters, "page": page, "page_size": _PAGE_SIZE})
-            rows += body["data"]
-            if len(rows) >= body["total"] or not body["data"]:
+            total, batch = body.get("total"), body.get("data")
+            if not isinstance(total, int) or total < 0 or not isinstance(batch, list):
+                raise CrmError(f"Invalid {resource} pagination response at page {page}.")
+            if expected_total is None:
+                expected_total = total
+            if total != expected_total or len(rows) + len(batch) > total:
+                raise CrmError(f"The {resource} total changed during pagination. Run the check again.")
+            for row in batch:
+                record_id = row.get(id_field) if isinstance(row, dict) else None
+                if not isinstance(record_id, str) or not record_id or record_id in seen:
+                    raise CrmError(f"Missing or repeated {resource} ID at page {page}. Run the check again.")
+                seen.add(record_id)
+            rows.extend(batch)
+            if len(rows) == total:
                 return rows
+            if not batch:
+                raise CrmError(f"Incomplete {resource} pagination: expected {total}, received {len(rows)}.")
             page += 1
 
     def _get(self, path: str, **kwargs) -> dict:

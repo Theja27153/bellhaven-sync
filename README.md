@@ -6,6 +6,24 @@ Scrapes the Bellhaven website, compares it with the CRM and creates proposals. I
 
 The full writeup (approach, decisions, AI use, next steps) is in [WRITEUP.md](WRITEUP.md).
 
+## Explore the public demo
+
+[Interactive synthetic demo](https://theja27153.github.io/bellhaven-sync/) illustrates the workflow without connecting to any CRM or loading the assessment fixtures. It contains fictional facilities, account identifiers, addresses, revenue and billing balances. The Python reconciler generates the snapshot used by the static browser interface.
+
+- Review direct ownership changes, billing-held ownership changes, missing accounts, duplicates and unlisted facilities.
+- Compare source and CRM fields, reasons, proposed changes and billing policy.
+- Approve or reject proposals, move decisions back to review and reset the demo. Decisions remain in the browser; no account is created or updated outside the simulation.
+
+To run locally:
+
+```sh
+uv sync --locked
+uv run --locked python -m crm_sync.demo
+uv run --locked python -m http.server 8011 --bind 127.0.0.1 --directory demo
+```
+
+Open http://127.0.0.1:8011. The generated `demo/data.json` is committed for static hosting and checked against the matcher output in CI. The Pages workflow builds and uploads only `demo/`; no API, fixtures, SQLite file or credentials are deployed. GitHub Pages must be enabled with GitHub Actions as its source. For any static host, set the output directory to `demo` and use relative asset paths. Do not deploy the FastAPI integration to a public host.
+
 ## Architecture
 
 ```text
@@ -20,7 +38,24 @@ CRM read API → account/contact matcher → change proposals
                                  approved changes → CRM API
 ```
 
-The pipeline reads source data and records proposals locally. The review flow validates account state before applying approved writes, stores decisions, and resumes interrupted ownership transfers.
+The pipeline reads source data and records proposals locally. The review flow validates account state before applying approved writes, stores decisions, and resumes interrupted ownership transfers. The matcher emits a stable identity, a typed sequence of intended writes, guarded original fields, a side-by-side comparison, and evidence; the browser demo renders these same proposal objects without running the executor.
+
+| Module | Responsibility |
+|---|---|
+| `scraper.py`, `normalize.py` | Read the directory and detail pages; normalize addresses, names and care types |
+| `crm.py` | Read paginated accounts/contacts and issue explicit, authorized writes |
+| `matcher.py`, `proposals.py` | Resolve facility matches, ownership, billing holds and explainable changes |
+| `store.py`, `pipeline.py` | Persist the proposal queue, decisions, write checkpoints and run summaries |
+| `executor.py`, `web/` | Validate dependencies and guarded fields, apply a claimed approval, and verify stored fields |
+| `demo.py`, `demo/` | Generate synthetic proposals and render a separate browser-only demo |
+
+## Reliability and deployment boundaries
+
+The CLI is a local integration prototype. Keep it on the loopback interface, use one review server and one scheduled run at a time, protect `.env` and the SQLite database, and back up the database. The review server restricts HTTP Host to loopback names to reduce DNS-rebinding risk. State-changing requests reject foreign Origin and cross-site Fetch Metadata headers and require a random, per-process form token; a stale browser page must be reloaded after server restart. The reviewer has no authentication or per-user audit identity. A shared deployment requires operator access control, authenticated approvals, session-bound CSRF protection, managed secrets, redacted logs and durable storage.
+
+CRM pagination now rejects repeated IDs, inconsistent totals and truncated pages so missing records cannot become proposals silently. A queue refresh locks its SQLite write transaction before reading statuses, and approval reads the payload after claiming it. Known partial writes remain pending across refreshes and cannot be rejected as if nothing happened. A failed run records its error, including failures when synchronizing the queue. A partially successful remote write whose response and local checkpoint are both lost still requires manual reconciliation; the CRM lacks conditional writes and transaction support, and a separate customer-system change can race preflight validation. Cross-proposal conflicts and multi-process scheduling require stronger coordination before production.
+
+Matcher scans are proportional to the number of website locations times the number of open CRM accounts, plus comparisons for unlisted facilities; scraping and account writes are sequential. At the existing assessment size this is straightforward to inspect. For larger workloads, measure source latency, consider indexed normalized address keys and bounded concurrent detail reads, and use a CRM snapshot or cursor pagination. These performance changes require source-specific load and rate-limit testing. The public static demo has no network dependency beyond fetching its own generated data.
 
 ## Evaluate locally (no CRM credentials required)
 

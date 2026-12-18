@@ -1,9 +1,10 @@
 from datetime import datetime
+import secrets
 from pathlib import Path
-from urllib.parse import urlsplit
 
 import httpx
 from fastapi import FastAPI, Form, HTTPException, Request
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -37,19 +38,26 @@ TABS = ((PENDING, "To review"), (APPLIED, "Approved"), (REJECTED, "Rejected"))
 
 def create_app(store: Store, crm: Crm) -> FastAPI:
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
+    csrf_token = secrets.token_urlsafe(32)
     app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
     templates = Jinja2Templates(directory=HERE / "templates")
     templates.env.filters["when"] = _when
     templates.env.filters["by_target"] = _by_target
-    templates.env.globals.update(kinds=KINDS, field_labels=FIELD_LABELS)
+    templates.env.globals.update(kinds=KINDS, field_labels=FIELD_LABELS, csrf_token=csrf_token)
 
     @app.middleware("http")
     async def same_origin_writes(request: Request, call_next):
-        # block approvals posted from other sites
-        origin = request.headers.get("origin")
-        if request.method == "POST" and origin and urlsplit(origin).netloc != request.headers.get("host"):
-            return HTMLResponse("Cross-site request refused.", status_code=403)
+        if request.method == "POST":
+            origin = request.headers.get("origin")
+            expected_origin = f"{request.url.scheme}://{request.headers.get('host')}"
+            if (origin and origin != expected_origin) or request.headers.get("sec-fetch-site") == "cross-site":
+                return HTMLResponse("Cross-site request refused.", status_code=403)
         return await call_next(request)
+
+    def check_csrf(token: str) -> None:
+        if not token or not secrets.compare_digest(token.encode(), csrf_token.encode()):
+            raise HTTPException(403, "Invalid form token. Reload the review page and try again.")
 
     def render(request: Request, template: str, **context) -> HTMLResponse:
         counts = store.counts()
@@ -85,12 +93,14 @@ def create_app(store: Store, crm: Crm) -> FastAPI:
         return render(request, "locations.html", active="locations", run=store.latest_run(successful=True))
 
     @app.post("/items/{key}/approve")
-    def approve(key: str):
-        item = _find(store, key)
+    def approve(key: str, form_token: str = Form("")):
+        check_csrf(form_token)
+        _find(store, key)
         following = _next_key(queue(PENDING), key)
         if not store.claim(key):
             return _go(f"/items/{key}", "This one was already decided.")
         try:
+            item = _find(store, key)  # Read the frozen payload after the claim.
             apply(item, crm, lambda progress: store.save_progress(key, progress))
         except (ApplyError, CrmError) as error:
             store.release(key, str(error))
@@ -102,15 +112,17 @@ def create_app(store: Store, crm: Crm) -> FastAPI:
         return _go(f"/items/{following}" if following else "/", f"Approved and written to the CRM: {item['title']}")
 
     @app.post("/items/{key}/reject")
-    def reject(key: str, reason: str = Form("")):
+    def reject(key: str, reason: str = Form(""), form_token: str = Form("")):
+        check_csrf(form_token)
         item = _find(store, key)
         following = _next_key(queue(PENDING), key)
         if not store.reject(key, reason.strip()):
-            return _go(f"/items/{key}", "This one was already decided.")
+            return _go(f"/items/{key}", "This proposal was already decided or has partial writes that must be reconciled.")
         return _go(f"/items/{following}" if following else "/", f"Rejected, nothing written: {item['title']}")
 
     @app.post("/items/{key}/reopen")
-    def reopen(key: str):
+    def reopen(key: str, form_token: str = Form("")):
+        check_csrf(form_token)
         _find(store, key)
         store.reopen(key)
         return _go(f"/items/{key}", "Back in the queue.")

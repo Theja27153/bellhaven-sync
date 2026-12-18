@@ -81,7 +81,13 @@ class Store:
         stats = {"new": 0, "pending": 0, "already_decided": 0, "closed": 0}
         stamp = now()
         with self._db() as db:
+            # Reserve the write transaction before reading statuses so claims cannot race a refresh.
+            db.execute("BEGIN IMMEDIATE")
             known = {r["key"]: r["status"] for r in db.execute("SELECT key, status FROM proposals")}
+            unfinished = {
+                r["key"] for r in db.execute("SELECT key, progress FROM proposals WHERE status = ?", (PENDING,))
+                if json.loads(r["progress"]).get("written")
+            }
             for proposal in proposals:
                 status = known.get(proposal.key)
                 payload = json.dumps(proposal.as_dict())
@@ -91,6 +97,8 @@ class Store:
                         (proposal.key, proposal.kind, payload, PENDING, stamp, stamp),
                     )
                     stats["new"] += 1
+                elif proposal.key in unfinished:
+                    stats["pending"] += 1
                 elif status in (PENDING, CLOSED):
                     db.execute(
                         "UPDATE proposals SET payload = ?, status = ?, last_seen = ?, error = '' WHERE key = ?",
@@ -103,7 +111,7 @@ class Store:
 
             found = {p.key for p in proposals}
             for key, status in known.items():
-                if status == PENDING and key not in found:
+                if status == PENDING and key not in found and key not in unfinished:
                     db.execute("UPDATE proposals SET status = ? WHERE key = ?", (CLOSED, key))
                     stats["closed"] += 1
         return stats
@@ -142,7 +150,15 @@ class Store:
         self._move(key, APPLYING, PENDING, error=error)
 
     def reject(self, key: str, reason: str) -> bool:
-        return self._move(key, PENDING, REJECTED, decided_at=now(), reason=reason, error="")
+        # A partial approval has already changed the CRM. It must be resumed or manually reconciled.
+        with self._db() as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute("SELECT status, progress FROM proposals WHERE key = ?", (key,)).fetchone()
+            if not row or row["status"] != PENDING or json.loads(row["progress"]).get("written"):
+                return False
+            db.execute("UPDATE proposals SET status = ?, decided_at = ?, reason = ?, error = '' WHERE key = ?",
+                       (REJECTED, now(), reason, key))
+            return True
 
     def reopen(self, key: str) -> bool:
         return self._move(key, REJECTED, PENDING, decided_at=None, reason="")

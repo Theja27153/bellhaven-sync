@@ -8,7 +8,7 @@ def test_nothing_is_written_until_approval(world):
     world.ui.get("/")
     item = world.pending()[0]
     world.ui.get(f"/items/{item['key']}")
-    world.ui.post(f"/items/{item['key']}/reject", data={"reason": "not sure"})
+    world.post(f"/items/{item['key']}/reject", data={"reason": "not sure"})
     assert len(world.pending()) == 28
     assert world.writes == []
 
@@ -55,7 +55,7 @@ def test_rerun_keeps_one_row_per_finding(world):
 def test_rejected_items_do_not_come_back(world):
     world.check()
     for item in world.pending():
-        world.ui.post(f"/items/{item['key']}/reject")
+        world.post(f"/items/{item['key']}/reject")
     world.check()
     assert world.pending() == []
 
@@ -63,7 +63,7 @@ def test_rejected_items_do_not_come_back(world):
 def test_rejected_rename_is_not_added_to_a_later_fix(world):
     world.check()
     item = world.find("update", "The Arbors at Bellhaven - Dayton")
-    world.ui.post(f"/items/{item['key']}/reject")
+    world.post(f"/items/{item['key']}/reject")
     world.accounts[item["subject"]]["billing_zip"] = "99999"
     world.check()
     again = world.find("update", "The Arbors at Bellhaven - Dayton")
@@ -73,7 +73,7 @@ def test_rejected_rename_is_not_added_to_a_later_fix(world):
 def test_rejected_new_account_stays_rejected_when_the_phone_changes(world):
     world.check()
     item = world.find("create", "Bellhaven of Batavia")
-    world.ui.post(f"/items/{item['key']}/reject")
+    world.post(f"/items/{item['key']}/reject")
     result = world.reconcile()
     proposal = next(p for p in result.proposals if p.title == "Bellhaven of Batavia")
     proposal.writes[0].fields["phone"] = "(555) 000-0000"
@@ -83,8 +83,8 @@ def test_rejected_new_account_stays_rejected_when_the_phone_changes(world):
 def test_reopen_puts_a_rejected_item_back(world):
     world.check()
     key = world.pending()[0]["key"]
-    world.ui.post(f"/items/{key}/reject")
-    world.ui.post(f"/items/{key}/reopen")
+    world.post(f"/items/{key}/reject")
+    world.post(f"/items/{key}/reopen")
     assert key in {i["key"] for i in world.pending()}
     world.check()
     assert key in {i["key"] for i in world.pending()}
@@ -150,5 +150,45 @@ def test_double_click_writes_once(world):
 def test_other_websites_cannot_approve(world):
     world.check()
     key = world.pending()[0]["key"]
-    response = world.ui.post(f"/items/{key}/approve", headers={"origin": "https://evil.example"})
+    path = f"/items/{key}/approve"
+    response = world.ui.post(path, data={"form_token": world.form_token(path)}, headers={"origin": "https://evil.example"})
     assert response.status_code == 403 and world.writes == []
+
+
+def test_partial_approval_survives_rerun_and_cannot_be_rejected(world, monkeypatch):
+    world.check()
+    item = world.find("chow_create", "Bellhaven of Tiffin")
+
+    def outage(*_):
+        raise CrmError("Simulated outage")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(world.crm, "update_account", outage)
+        world.approve(item)
+    assert len(world.writes) == 1
+    world.post(f"/items/{item['key']}/reject")
+    assert world.store.item(item['key'])["status"] == "pending"
+    world.check()
+    assert world.store.item(item['key'])["status"] == "pending"
+    world.approve(item)
+    assert [w[0] for w in world.writes] == ["POST", "PATCH"]
+    assert world.store.item(item['key'])["status"] == "applied"
+
+
+def test_browser_write_requires_token_and_same_origin(world):
+    world.check()
+    path = f"/items/{world.pending()[0]['key']}/approve"
+    token = world.form_token(path)
+    for data, headers in (
+        ({}, {}),
+        ({"form_token": "wrong"}, {}),
+        ({"form_token": token}, {"sec-fetch-site": "cross-site"}),
+        ({"form_token": token}, {"origin": "null"}),
+        ({"form_token": token}, {"host": "attacker.example"}),
+    ):
+        response = world.ui.post(path, data=data, headers=headers)
+        assert response.status_code in (400, 403)
+        assert world.writes == []
+    response = world.ui.post(path, data={"form_token": token}, headers={"origin": "http://127.0.0.1", "sec-fetch-site": "same-origin"})
+    assert response.status_code == 200
+    assert world.writes
