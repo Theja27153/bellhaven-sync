@@ -1,0 +1,8 @@
+{
+  "name": "bellhaven-sync",
+  "deploy": {
+    "install": "true",
+    "build": "true",
+    "output_directory": "demo"
+  }
+}

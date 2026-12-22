@@ -24,6 +24,12 @@ uv run --locked python -m http.server 8011 --bind 127.0.0.1 --directory demo
 
 Open http://127.0.0.1:8011. The generated `demo/data.json` is committed for static hosting and checked against the matcher output in CI. The Pages workflow builds and uploads only `demo/`; no API, fixtures, SQLite file or credentials are deployed. GitHub Pages must be enabled with GitHub Actions as its source. For any static host, set the output directory to `demo` and use relative asset paths. Do not deploy the FastAPI integration to a public host.
 
+### Deploy the static demo on AWS Amplify Gen 3
+
+Enable the Amplify Basic plan for your account. Generate and verify the synthetic fixture with the local commands above; then deploy only the prebuilt `demo/` directory using `aws amplifygen3 deploy --prebuilt demo` from the repository root. Use the preview environment for validation before publishing the production environment. The `amplify.jsonc` build settings also identify `demo/` as the sole output directory for Git-based deployments.
+
+The static demo requires no AWS backend, external integration, real CRM credentials, or paid service. Keep the actual Python integration local.
+
 ## Architecture
 
 ```text
