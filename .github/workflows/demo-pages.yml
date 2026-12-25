@@ -1,3 +1,4 @@
+# Disabled in GitHub Actions. Amplify publishes the current demo from main.
 name: Deploy synthetic demo
 on:
   push:

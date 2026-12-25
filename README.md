@@ -22,7 +22,7 @@ uv run --locked python -m crm_sync.demo
 uv run --locked python -m http.server 8011 --bind 127.0.0.1 --directory demo
 ```
 
-Open http://127.0.0.1:8011. The generated `demo/data.json` is committed for static hosting and checked against the matcher output in CI. The Pages workflow builds and uploads only `demo/`; no API, fixtures, SQLite file or credentials are deployed. GitHub Pages must be enabled with GitHub Actions as its source. For any static host, set the output directory to `demo` and use relative asset paths. Do not deploy the FastAPI integration to a public host.
+Open http://127.0.0.1:8011. The generated `demo/data.json` is committed for static hosting and checked against the matcher output in CI. Amplify serves the current demo, and the previous GitHub Pages deployment remains available as a snapshot. For any static host, set the output directory to `demo` and use relative asset paths. Do not deploy the FastAPI integration to a public host.
 
 ### Deploy the static demo on AWS Amplify Gen 3
 
