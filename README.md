@@ -26,7 +26,7 @@ Open http://127.0.0.1:8011. The generated `demo/data.json` is committed for stat
 
 ### Deploy the static demo on AWS Amplify Gen 3
 
-Enable the Amplify Basic plan for your account. Generate and verify the synthetic fixture with the local commands above; then deploy only the prebuilt `demo/` directory using `aws amplifygen3 deploy --prebuilt demo` from the repository root. Use the preview environment for validation before publishing the production environment. The `amplify.jsonc` build settings also identify `demo/` as the sole output directory for Git-based deployments.
+Pushes to `main` automatically deploy the static demo to production on the Amplify Basic plan. `amplify.jsonc` publishes only `demo/`. If the synthetic fixture changes, regenerate and verify it with the commands above before committing it. To validate the static files in an Amplify preview, run `aws amplifygen3 deploy --env preview --prebuilt demo` from the repository root.
 
 The static demo requires no AWS backend, external integration, real CRM credentials, or paid service. Keep the actual Python integration local.
 
