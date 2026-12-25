@@ -8,7 +8,7 @@ The full writeup (approach, decisions, AI use, next steps) is in [WRITEUP.md](WR
 
 ## Explore the public demo
 
-[Interactive synthetic demo](https://theja27153.github.io/bellhaven-sync/) illustrates the workflow without connecting to any CRM or loading the assessment fixtures. It contains fictional facilities, account identifiers, addresses, revenue and billing balances. The Python reconciler generates the snapshot used by the static browser interface.
+[Interactive synthetic demo](https://bellhaven-sync.amplify.app/) illustrates the workflow without connecting to any CRM or loading the assessment fixtures. It contains fictional facilities, account identifiers, addresses, revenue and billing balances. The Python reconciler generates the snapshot used by the static browser interface.
 
 - Review direct ownership changes, billing-held ownership changes, missing accounts, duplicates and unlisted facilities.
 - Compare source and CRM fields, reasons, proposed changes and billing policy.
