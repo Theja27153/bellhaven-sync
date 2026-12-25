@@ -13,3 +13,7 @@ jobs:
           enable-cache: true
       - run: uv sync --locked
       - run: uv run --locked pytest
+      - name: Verify the checked-in synthetic demo data
+        run: |
+          uv run --locked python -m crm_sync.demo
+          git diff --exit-code -- demo/data.json
