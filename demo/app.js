@@ -112,7 +112,15 @@ function renderDetail(p) {
             detail.append(make('p', `Rejection reason: ${decision.reason}`, 'stated-reason'));
         const actions = make('div', '', 'actions');
         const reopen = make('button', 'Return to review');
-        reopen.onclick = () => { delete decisions[p.key]; save(); currentFilter = 'pending'; selectedKey = p.key; render(); announce(`${p.title} returned to review.`); };
+        reopen.onclick = () => {
+            delete decisions[p.key];
+            save();
+            currentFilter = 'pending';
+            selectedKey = p.key;
+            render();
+            byId('proposal-list').querySelector('[aria-current=true]').focus();
+            announce(`${p.title} returned to review.`);
+        };
         actions.append(reopen);
         detail.append(actions);
         return;
