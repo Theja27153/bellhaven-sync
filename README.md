@@ -127,6 +127,6 @@ If an account has revenue and open AR, its parent is not changed. A new account 
 
 Each proposal has a key made from the account and the new values, so the same proposal gets the same key every day. Once it is approved or rejected, it is not proposed again.
 
-If the CRM record changed after the proposal was made, the app refuses to write and asks for a new run. If a CHOW stops halfway, approving it again continues from there and does not create a second account.
+If the CRM record changed after the proposal was made, the app refuses to write and asks for a new run. If a CHOW stops halfway after the new account ID was checkpointed locally, retrying resumes from that checkpoint. If the create request may have succeeded but no account ID was saved, reconcile the CRM against the local ledger before retrying. Check whether the new account already exists and whether the old account links to it. Resolve any uncertain write outcome before approving again.
 
 If the scraper finds fewer communities than the directory says it has, the run stops.
