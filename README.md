@@ -14,7 +14,7 @@ The full writeup (approach, decisions, AI use, next steps) is in [WRITEUP.md](WR
 - Compare source and CRM fields, reasons, proposed changes and billing policy.
 - Approve or reject proposals, move decisions back to review and reset the demo. Decisions remain in the browser; no account is created or updated outside the simulation.
 
-To run locally:
+To run locally, use Python 3.11.5 or later and `uv`.
 
 ```sh
 uv sync --locked
@@ -26,7 +26,7 @@ Open http://127.0.0.1:8011. The generated `demo/data.json` is committed for stat
 
 ### Deploy the static demo on AWS Amplify Gen 3
 
-Pushes to `main` automatically deploy the static demo to production on the Amplify Basic plan. `amplify.jsonc` publishes only `demo/`. If the synthetic fixture changes, regenerate and verify it with the commands above before committing it. To validate the static files in an Amplify preview, run `aws amplifygen3 deploy --env preview --prebuilt demo` from the repository root.
+Amplify publishes only `demo/` on the Basic plan. Push a release candidate to `staging` to build the Amplify preview. Verify the preview and obtain release approval before merging to `main`, which triggers the production build. If the synthetic fixture changes, regenerate it with the commands above and commit the updated file before staging.
 
 The static demo requires no AWS backend, external integration, real CRM credentials, or paid service. Keep the actual Python integration local.
 
