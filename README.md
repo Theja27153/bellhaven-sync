@@ -130,3 +130,10 @@ Each proposal has a key made from the account and the new values, so the same pr
 If the CRM record changed after the proposal was made, the app refuses to write and asks for a new run. If a CHOW stops halfway, approving it again continues from there and does not create a second account.
 
 If the scraper finds fewer communities than the directory says it has, the run stops.
+
+## Author certifications
+
+Sai Theja Thallam holds two Amazon Web Services (AWS) certifications.
+
+- AWS Certified Cloud Practitioner
+- AWS Certified AI Practitioner
